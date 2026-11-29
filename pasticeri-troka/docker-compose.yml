@@ -1,0 +1,35 @@
+# Production-style stack: PostgreSQL + Spring Boot + React (nginx).
+# Copy .env.example to .env and fill in real secrets first, then:  docker compose up -d --build
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: troka
+      POSTGRES_USER: troka
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on: [db]
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/troka
+      DB_USER: troka
+      DB_PASSWORD: ${DB_PASSWORD}
+      TROKA_JWT_SECRET: ${TROKA_JWT_SECRET:?set TROKA_JWT_SECRET in .env}
+      TROKA_ADMIN_EMAIL: ${TROKA_ADMIN_EMAIL}
+      TROKA_ADMIN_PASSWORD: ${TROKA_ADMIN_PASSWORD:?set TROKA_ADMIN_PASSWORD in .env}
+      TROKA_CORS_ORIGIN: ${TROKA_CORS_ORIGIN:-http://localhost}
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on: [backend]
+    ports:
+      - "80:80"
+
+volumes:
+  dbdata:
