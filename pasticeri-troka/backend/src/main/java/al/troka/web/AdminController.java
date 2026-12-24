@@ -1,0 +1,162 @@
+package al.troka.web;
+
+import al.troka.domain.*;
+import al.troka.dto.Dtos.*;
+import al.troka.repo.CategoryRepository;
+import al.troka.repo.InvoiceRepository;
+import al.troka.repo.OrderRepository;
+import al.troka.repo.ProductRepository;
+import al.troka.repo.UserRepository;
+import al.troka.service.InvoiceService;
+import al.troka.service.OrderService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.List;
+
+/** Admin/staff panel API. /customers and /stats are ADMIN-only (see SecurityConfig). */
+@RestController
+@RequestMapping("/api/admin")
+public class AdminController {
+
+    private static final ZoneId TIRANA = ZoneId.of("Europe/Tirane");
+
+    private final ProductRepository products;
+    private final CategoryRepository categories;
+    private final OrderRepository orders;
+    private final UserRepository users;
+    private final OrderService orderService;
+    private final InvoiceService invoiceService;
+    private final InvoiceRepository invoiceRepo;
+
+    public AdminController(ProductRepository products, CategoryRepository categories,
+                           OrderRepository orders, UserRepository users, OrderService orderService,
+                           InvoiceService invoiceService, InvoiceRepository invoiceRepo) {
+        this.products = products;
+        this.categories = categories;
+        this.orders = orders;
+        this.users = users;
+        this.orderService = orderService;
+        this.invoiceService = invoiceService;
+        this.invoiceRepo = invoiceRepo;
+    }
+
+    // ---------- products ----------
+
+    @GetMapping("/products")
+    public List<Product> allProducts() { return products.findAll(); }
+
+    @PostMapping("/products")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Product createProduct(@Valid @RequestBody ProductRequest req) {
+        return products.save(apply(new Product(), req));
+    }
+
+    @PutMapping("/products/{id}")
+    public Product updateProduct(@PathVariable Long id, @Valid @RequestBody ProductRequest req) {
+        Product p = products.findById(id).orElseThrow(() -> notFound("Produkti"));
+        return products.save(apply(p, req));
+    }
+
+    @DeleteMapping("/products/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteProduct(@PathVariable Long id) {
+        // Soft delete: old orders keep their snapshot, the product just disappears from the shop.
+        Product p = products.findById(id).orElseThrow(() -> notFound("Produkti"));
+        p.setAvailable(false);
+        products.save(p);
+    }
+
+    private Product apply(Product p, ProductRequest r) {
+        p.setName(r.name().trim());
+        p.setDescription(r.description());
+        p.setPrice(r.price());
+        p.setImageUrl(r.imageUrl());
+        p.setType(r.type());
+        p.setCategory(r.categoryId() == null ? null
+                : categories.findById(r.categoryId()).orElseThrow(() -> notFound("Kategoria")));
+        if (r.available() != null) p.setAvailable(r.available());
+        if (r.featured() != null) p.setFeatured(r.featured());
+        if (r.leadTimeHours() != null) p.setLeadTimeHours(r.leadTimeHours());
+        return p;
+    }
+
+    // ---------- categories ----------
+
+    @PostMapping("/categories")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Category createCategory(@Valid @RequestBody CategoryRequest req) {
+        return categories.save(new Category(req.name().trim(), req.sortOrder() == null ? 0 : req.sortOrder()));
+    }
+
+    // ---------- orders ----------
+
+    @GetMapping("/orders")
+    public List<CustomerOrder> allOrders(@RequestParam(required = false) OrderStatus status,
+                                         @RequestParam(required = false) LocalDate date) {
+        if (date != null) return orders.findByWantedDateOrderByCreatedAtAsc(date);
+        if (status != null) return orders.findByStatusOrderByCreatedAtDesc(status);
+        return orders.findAllByOrderByCreatedAtDesc();
+    }
+
+    @PatchMapping("/orders/{id}")
+    public CustomerOrder updateOrder(@PathVariable Long id, @RequestBody OrderUpdateRequest req) {
+        return orderService.update(id, req);
+    }
+
+    // ---------- invoices ----------
+
+    /** Creates the invoice for an order (returns the existing one if it was already created). */
+    @PostMapping("/orders/{id}/invoice")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Invoice createInvoice(@PathVariable Long id) {
+        return invoiceService.createForOrder(id);
+    }
+
+    @GetMapping("/invoices")
+    public List<Invoice> invoices() { return invoiceRepo.findAllByOrderByIdDesc(); }
+
+    @GetMapping("/invoices/{id}")
+    public Invoice invoice(@PathVariable Long id) {
+        return invoiceRepo.findById(id).orElseThrow(() -> notFound("Fatura"));
+    }
+
+    // ---------- customers & stats (ADMIN only) ----------
+
+    @GetMapping("/customers")
+    public List<CustomerView> customers() {
+        return users.findAll().stream()
+                .filter(u -> u.getRole() == Role.CUSTOMER)
+                .map(u -> new CustomerView(u.getId(), u.getFullName(), u.getEmail(), u.getPhone(), u.getCreatedAt().toString()))
+                .toList();
+    }
+
+    @GetMapping("/stats")
+    @Transactional(readOnly = true)
+    public StatsResponse stats() {
+        LocalDate today = LocalDate.now(TIRANA);
+        var all = orders.findAll();
+        long ordersToday = all.stream()
+                .filter(o -> o.getCreatedAt().atZone(TIRANA).toLocalDate().equals(today)).count();
+        long fresh = all.stream().filter(o -> o.getStatus() == OrderStatus.NEW).count();
+        BigDecimal revenue = all.stream()
+                .filter(o -> o.getStatus() != OrderStatus.CANCELLED)
+                .filter(o -> o.getCreatedAt().atZone(TIRANA).toLocalDate().equals(today))
+                .map(CustomerOrder::getTotal)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        long customers = users.findAll().stream().filter(u -> u.getRole() == Role.CUSTOMER).count();
+        return new StatsResponse(ordersToday, fresh, revenue, customers);
+    }
+
+    public record CustomerView(Long id, String fullName, String email, String phone, String createdAt) {}
+
+    private static ResponseStatusException notFound(String what) {
+        return new ResponseStatusException(HttpStatus.NOT_FOUND, what + " nuk u gjet");
+    }
+}
