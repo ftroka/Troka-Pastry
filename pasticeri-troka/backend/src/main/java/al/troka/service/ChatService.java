@@ -37,6 +37,12 @@ public class ChatService {
         this.hours = hours;
     }
 
+    /** A price of 0 means the product is made to order and the price is agreed by phone. */
+    private static String priceText(Product p) {
+        if (p.getPrice() == null || p.getPrice().signum() <= 0) return "çmimi sipas porosisë";
+        return p.getPrice().stripTrailingZeros().toPlainString() + " Lekë";
+    }
+
     public ChatResponse reply(String rawMessage) {
         String m = normalize(rawMessage);
 
@@ -77,7 +83,7 @@ public class ChatService {
         if (!found.isEmpty()) {
             StringBuilder sb = new StringBuilder();
             for (Product p : found) {
-                sb.append("• ").append(p.getName()).append(" – ").append(p.getPrice().stripTrailingZeros().toPlainString()).append(" Lekë");
+                sb.append("• ").append(p.getName()).append(" – ").append(priceText(p));
                 if (p.getDescription() != null && !p.getDescription().isBlank()) {
                     sb.append(" (").append(p.getDescription()).append(")");
                 }
@@ -94,8 +100,7 @@ public class ChatService {
             }
             StringBuilder sb = new StringBuilder("Disa nga produktet tona:\n");
             for (Product p : some) {
-                sb.append("• ").append(p.getName()).append(" – ")
-                  .append(p.getPrice().stripTrailingZeros().toPlainString()).append(" Lekë\n");
+                sb.append("• ").append(p.getName()).append(" – ").append(priceText(p)).append("\n");
             }
             sb.append("Shihni të gjithë menunë te faqja \"Menuja\".");
             return answer(sb.toString());

@@ -40,8 +40,17 @@ export default function ProductCard({ product }) {
           <p className="tag">Porosi {Math.round(product.leadTimeHours / 24) || 1} ditë përpara</p>
         )}
         <div className="product-foot">
-          <strong>{lek(product.price)}</strong>
-          <button className="btn small" onClick={onAdd}>{added ? '✓ U shtua' : 'Shto'}</button>
+          {Number(product.price) > 0 ? (
+            <>
+              <strong>{lek(product.price)}</strong>
+              <button className="btn small" onClick={onAdd}>{added ? '✓ U shtua' : 'Shto'}</button>
+            </>
+          ) : (
+            <>
+              <strong>Sipas porosisë</strong>
+              <a className="btn small" href="tel:+355692504646">Telefono</a>
+            </>
+          )}
         </div>
       </div>
     </article>

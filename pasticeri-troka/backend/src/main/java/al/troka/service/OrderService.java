@@ -61,6 +61,9 @@ public class OrderService {
             Product p = products.findById(it.productId())
                     .filter(Product::isAvailable)
                     .orElseThrow(() -> new IllegalArgumentException("Produkti nuk është i disponueshëm: " + it.productId()));
+            if (p.getPrice().signum() <= 0) {
+                throw new IllegalArgumentException(p.getName() + " porositet me telefon (çmimi caktohet sipas porosisë)");
+            }
             OrderItem item = new OrderItem();
             item.setProductId(p.getId());
             item.setProductName(p.getName());
