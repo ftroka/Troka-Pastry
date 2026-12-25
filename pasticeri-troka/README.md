@@ -74,6 +74,18 @@ The `Invoice` entity already has the fields `fiscalStatus`, `fiscalNivf` and `fi
 Until the connection to the tax authority exists and your accountant confirms it, keep issuing fiscal invoices
 and receipts the way you do today.
 
+<<<<<<< HEAD
+=======
+## Security before going live
+
+- The source code contains **example** secrets for local use only (JWT secret, admin password). In production
+  (`--spring.profiles.active=prod`, which Docker uses) the server **refuses to start** if they were not replaced
+  with `TROKA_JWT_SECRET` and `TROKA_ADMIN_PASSWORD`.
+- Login is limited to 5 wrong attempts per 15 minutes for the same email and IP address.
+- Never commit `.env` or `backend/data/` (both are in `.gitignore`).
+- Run the tests before every push: `cd backend && mvn test`.
+
+>>>>>>> origin/main
 ## Chatbot
 
 `backend/src/main/java/al/troka/service/ChatService.java` is rule-based (no external AI service, no cost, no
@@ -86,4 +98,9 @@ invented prices). It can later be swapped for an AI-powered version behind the s
 - Connection to the tax authority fiscalization system (CIS): certificate, signed XML, NIVF/QR
 - Image upload from the admin panel (for now: paste an image URL)
 - Custom cake builder, loyalty points, reviews, gallery (later phases)
+<<<<<<< HEAD
 - Automated tests
+=======
+- More automated tests (only invoices, chat text handling and login limiting are covered)
+- Limits for registration and chatbot requests (spam protection)
+>>>>>>> origin/main
