@@ -43,7 +43,8 @@ public class SecurityConfig {
                 .requestMatchers("/api/admin/customers/**", "/api/admin/stats/**").hasRole("ADMIN")
                 .requestMatchers("/api/admin/**").hasAnyRole("ADMIN", "STAFF")
                 .requestMatchers("/error").permitAll()
-                .anyRequest().denyAll())
+                .requestMatchers("/api/**").denyAll()
+                .anyRequest().permitAll())  // the built website (index.html, images, scripts)
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }

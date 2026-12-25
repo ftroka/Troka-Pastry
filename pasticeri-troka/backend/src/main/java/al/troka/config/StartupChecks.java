@@ -7,12 +7,12 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 /**
- * In production (profile "prod") the server refuses to start with the example secrets
+ * In production (profile "prod") and on the public test site (profile "demo") the server refuses to start with the example secrets
  * that are visible in the source code. This prevents going live with a known JWT secret
  * or the default admin password.
  */
 @Component
-@Profile("prod")
+@Profile({"prod", "demo"})
 public class StartupChecks {
 
     private static final Logger log = LoggerFactory.getLogger(StartupChecks.class);
