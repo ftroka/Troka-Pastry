@@ -16,11 +16,23 @@ export default function ProductCard({ product }) {
 
   return (
     <article className="card product">
-      <div className="product-img">
-        {product.imageUrl
-          ? <img src={product.imageUrl} alt={product.name} loading="lazy" />
-          : <span aria-hidden="true">{EMOJI[product.type] || '🍰'}</span>}
-      </div>
+      
+<div className="product-img">
+  {product.imageUrl || PRODUCT_IMAGES[normalizeName(product.name)]
+    ? (
+        <img
+          src={product.imageUrl || PRODUCT_IMAGES[normalizeName(product.name)]}
+          alt={product.name}
+          loading="lazy"
+        />
+      )
+    : (
+        <span aria-hidden="true">
+          {EMOJI[product.type] || '🍰'}
+        </span>
+      )}
+</div>
+
       <div className="product-body">
         <h3>{product.name}</h3>
         {product.description && <p className="muted">{product.description}</p>}
@@ -35,3 +47,17 @@ export default function ProductCard({ product }) {
     </article>
   );
 }
+
+const PRODUCT_IMAGES = {
+  'trilece': '/images/Trilece.png',
+  'bakllave': '/images/bakllavë.png',
+  'tiramisu': '/images/Tiramisu.png',
+  'revani': '/images/revani.png',
+  'zupe': '/images/zupa.png',
+  'Tortë ditëlindjeje ': '/images/Tortë Ditëlindjeje.png',
+};
+
+function normalizeName(name) {
+  return name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+

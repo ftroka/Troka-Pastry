@@ -74,6 +74,8 @@ The `Invoice` entity already has the fields `fiscalStatus`, `fiscalNivf` and `fi
 Until the connection to the tax authority exists and your accountant confirms it, keep issuing fiscal invoices
 and receipts the way you do today.
 
+<<<<<<< HEAD
+=======
 ## Security before going live
 
 - The source code contains **example** secrets for local use only (JWT secret, admin password). In production
@@ -83,6 +85,7 @@ and receipts the way you do today.
 - Never commit `.env` or `backend/data/` (both are in `.gitignore`).
 - Run the tests before every push: `cd backend && mvn test`.
 
+>>>>>>> origin/main
 ## Chatbot
 
 `backend/src/main/java/al/troka/service/ChatService.java` is rule-based (no external AI service, no cost, no
@@ -95,5 +98,9 @@ invented prices). It can later be swapped for an AI-powered version behind the s
 - Connection to the tax authority fiscalization system (CIS): certificate, signed XML, NIVF/QR
 - Image upload from the admin panel (for now: paste an image URL)
 - Custom cake builder, loyalty points, reviews, gallery (later phases)
+<<<<<<< HEAD
+- Automated tests
+=======
 - More automated tests (only invoices, chat text handling and login limiting are covered)
 - Limits for registration and chatbot requests (spam protection)
+>>>>>>> origin/main
