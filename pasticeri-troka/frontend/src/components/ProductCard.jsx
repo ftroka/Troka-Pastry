@@ -52,9 +52,10 @@ const PRODUCT_IMAGES = {
   'trilece': '/images/Trilece.png',
   'bakllave': '/images/bakllavë.png',
   'tiramisu': '/images/Tiramisu.png',
-  'revani': '/images/revani.png',
-  'zupe': '/images/zupa.png',
-  'Tortë ditëlindjeje ': '/images/Tortë Ditëlindjeje.png',
+  'revani': '/images/Revani.png',
+  'zupa': '/images/Zupa.png',
+  'torte-ditelindjeje ': '/images/torte-ditelindjeje.png',
+  'torte': '/images/Tortë.png',
 };
 
 function normalizeName(name) {
