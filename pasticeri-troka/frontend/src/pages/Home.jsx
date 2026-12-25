@@ -18,7 +18,7 @@ export default function Home() {
             <Link to="/menuja" className="btn">Shiko menunë</Link>
             <Link to="/menuja" className="btn ghost">Porosit një tortë</Link>
           </div>
-          <p className="hero-hours">🕕 Çdo ditë 06:30 – 21:30</p>
+          <p className="hero-hours"> Çdo ditë 06:30 - 21:30</p>
         </div>
       </section>
 
@@ -42,13 +42,13 @@ export default function Home() {
         <div>
           <h2>Dërgesa në Mallakastër, Fier dhe më gjerë</h2>
           <p>Dërgojmë në Ballsh, në gjithë Mallakastrën, në Fier dhe në zona të tjera. Çmimi i transportit varet nga vendndodhja dhe sasia, ndaj çdo porosie i telefonojmë klientit dhe biem dakord bashkë.</p>
-          <p className="muted">Pagesa: para në dorë ose Western Union.</p>
+          <p className="muted">Pagesa: para në dorë ,bankë ose Western Union.</p>
         </div>
         <div className="card info">
           <h3>Vizitoni dyqanin</h3>
-          <p>📍 Rruga Ramiz Aranitasi, Ballsh</p>
-          <p>🕕 Çdo ditë 06:30 – 21:30</p>
-          <p>📞 +355 69 250 4646</p>
+          <p> Rruga Ramiz Aranitasi, Ballsh</p>
+          <p> Çdo ditë 06:30-21:30</p>
+          <p> +355 69 250 4646</p>
           <p><a className="btn small" href="https://wa.me/355692504646" target="_blank" rel="noreferrer">Na shkruani në WhatsApp</a></p>
         </div>
       </section>

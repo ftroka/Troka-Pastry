@@ -23,7 +23,7 @@ export default function Footer() {
         <div>
           <h4>Na gjeni</h4>
           <p>📍 {shop.address}</p>
-          <p>🕕 {shop.hours}</p>
+          <p>🕕 Çdo ditë 06:30-21:30 </p>
         </div>
         <div>
           <h4>Kontakt</h4>

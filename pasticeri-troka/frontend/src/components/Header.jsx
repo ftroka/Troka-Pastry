@@ -19,7 +19,7 @@ export default function Header() {
         <button className="burger" aria-label="Menyja" aria-expanded={open} onClick={() => setOpen(!open)}>☰</button>
 
         <nav className={`nav ${open ? 'open' : ''}`} onClick={close}>
-          <NavLink to="/" end>Ballina</NavLink>
+          <NavLink to="/" end>Kryefaqja</NavLink>
           <NavLink to="/menuja">Menuja</NavLink>
           {user && <NavLink to="/porosite-e-mia">Porositë e mia</NavLink>}
           {isStaff && <NavLink to="/admin">Paneli</NavLink>}
