@@ -108,7 +108,7 @@ function OrderCard({ o, onPatch, onInvoice, onOpenInvoice }) {
         {o.deliveryMethod === 'DELIVERY' ? `🚚 Dërgesë: ${o.area}, ${o.address}` : '🏪 Marrje në dyqan'}
         {' · '}{METHOD_SQ[o.paymentMethod]}
       </p>
-      <ul>{o.items.map((i) => <li key={i.id}>{i.quantity} × {i.productName} ({lek(i.lineTotal)})</li>)}</ul>
+      <ul>{o.items.map((i) => <li key={i.id}>{i.quantity}{i.unit ? ` ${i.unit} ` : ' × '}{i.productName} ({lek(i.lineTotal)})</li>)}</ul>
       {o.note && <p className="note">📝 {o.note}</p>}
       <p>Nëntotali: {lek(o.subtotal)} · <strong>Totali: {lek(o.total)}</strong>
         {o.deliveryMethod === 'DELIVERY' && o.deliveryFee == null && <span className="warn"> (transporti pa caktuar)</span>}</p>
@@ -227,7 +227,7 @@ function Invoices() {
   );
 }
 
-const EMPTY = { name: '', description: '', price: '', imageUrl: '', type: 'DESSERT', categoryId: '', featured: false, available: true, leadTimeHours: 0 };
+const EMPTY = { name: '', description: '', price: '', unit: '', imageUrl: '', type: 'DESSERT', categoryId: '', featured: false, available: true, leadTimeHours: 0 };
 
 function Products() {
   const [products, setProducts] = useState(null);
@@ -248,7 +248,7 @@ function Products() {
   function edit(p) {
     setEditing(p.id);
     setForm({
-      name: p.name, description: p.description || '', price: p.price, imageUrl: p.imageUrl || '', type: p.type,
+      name: p.name, description: p.description || '', price: p.price, unit: p.unit || '', imageUrl: p.imageUrl || '', type: p.type,
       categoryId: p.category?.id ?? '', featured: p.featured, available: p.available, leadTimeHours: p.leadTimeHours,
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -277,7 +277,7 @@ function Products() {
       await api(`/admin/products/${p.id}`, {
         method: 'PUT',
         body: {
-          name: p.name, description: p.description, price: p.price, imageUrl: p.imageUrl, type: p.type,
+          name: p.name, description: p.description, price: p.price, unit: p.unit, imageUrl: p.imageUrl, type: p.type,
           categoryId: p.category?.id ?? null, available: !p.available, featured: p.featured, leadTimeHours: p.leadTimeHours,
         },
       });
@@ -292,6 +292,10 @@ function Products() {
         <div className="form-grid">
           <label>Emri<input required value={form.name} onChange={set('name')} /></label>
           <label>Çmimi (Lekë)<input required type="number" min="0" step="1" value={form.price} onChange={set('price')} /></label>
+          <label>Njësia (shkruani vetë)
+            <input list="units" value={form.unit} onChange={set('unit')} maxLength={30} placeholder="p.sh. copë, kg, gram, tavë" />
+            <datalist id="units">{['copë', 'kg', 'gram', 'tavë', 'porcion', 'kuti', 'litër'].map((u) => <option key={u} value={u} />)}</datalist>
+          </label>
           <label>Lloji
             <select value={form.type} onChange={set('type')}>{Object.entries(TYPE_SQ).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
           </label>
@@ -323,7 +327,7 @@ function Products() {
             {products?.map((p) => (
               <tr key={p.id} className={p.available ? '' : 'off'}>
                 <td>{p.name}</td>
-                <td>{lek(p.price)}</td>
+                <td>{lek(p.price)}{p.unit ? ` / ${p.unit}` : ''}</td>
                 <td>{TYPE_SQ[p.type]}</td>
                 <td>{p.available ? 'Aktiv' : 'I fshehur'}</td>
                 <td className="row-actions">

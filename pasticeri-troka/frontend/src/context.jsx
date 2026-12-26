@@ -56,7 +56,7 @@ export function CartProvider({ children }) {
       setItems((cur) => {
         const found = cur.find((i) => i.productId === product.id);
         if (found) return cur.map((i) => (i === found ? { ...i, quantity: Math.min(500, i.quantity + qty) } : i));
-        return [...cur, { productId: product.id, name: product.name, price: Number(product.price), quantity: qty }];
+        return [...cur, { productId: product.id, name: product.name, price: Number(product.price), unit: product.unit || '', quantity: qty }];
       });
     },
     setQty(productId, quantity) {

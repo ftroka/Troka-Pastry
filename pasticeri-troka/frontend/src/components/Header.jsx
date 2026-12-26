@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { useAuth, useCart } from '../context.jsx';
+import { useAuth } from '../context.jsx';
 
 export default function Header() {
   const { user, isStaff, logout } = useAuth();
-  const { count } = useCart();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
@@ -26,7 +25,6 @@ export default function Header() {
           {user
             ? <button className="link-btn" onClick={logout}>Dil ({user.fullName.split(' ')[0]})</button>
             : <NavLink to="/hyr">Hyr</NavLink>}
-          <NavLink to="/shporta" className="cart-link">🛒 Shporta{count > 0 && <span className="badge">{count}</span>}</NavLink>
         </nav>
       </div>
     </header>

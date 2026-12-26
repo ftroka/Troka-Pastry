@@ -40,7 +40,8 @@ public class ChatService {
     /** A price of 0 means the product is made to order and the price is agreed by phone. */
     private static String priceText(Product p) {
         if (p.getPrice() == null || p.getPrice().signum() <= 0) return "çmimi sipas porosisë";
-        return p.getPrice().stripTrailingZeros().toPlainString() + " Lekë";
+        String unit = p.getUnit() == null || p.getUnit().isBlank() ? "" : " / " + p.getUnit();
+        return p.getPrice().stripTrailingZeros().toPlainString() + " Lekë" + unit;
     }
 
     public ChatResponse reply(String rawMessage) {

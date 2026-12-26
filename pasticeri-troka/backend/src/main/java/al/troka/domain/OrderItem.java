@@ -28,6 +28,10 @@ public class OrderItem {
     @Column(nullable = false)
     private int quantity;
 
+    /** Snapshot of the product unit (copë, kg...) at order time. */
+    @Column(length = 30)
+    private String unit;
+
     public BigDecimal getLineTotal() { return unitPrice.multiply(BigDecimal.valueOf(quantity)); }
 
     public Long getId() { return id; }
@@ -39,6 +43,8 @@ public class OrderItem {
     public void setProductName(String productName) { this.productName = productName; }
     public BigDecimal getUnitPrice() { return unitPrice; }
     public void setUnitPrice(BigDecimal unitPrice) { this.unitPrice = unitPrice; }
+    public String getUnit() { return unit; }
+    public void setUnit(String unit) { this.unit = unit; }
     public int getQuantity() { return quantity; }
     public void setQuantity(int quantity) { this.quantity = quantity; }
 }

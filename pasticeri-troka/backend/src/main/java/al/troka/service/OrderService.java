@@ -67,6 +67,7 @@ public class OrderService {
             OrderItem item = new OrderItem();
             item.setProductId(p.getId());
             item.setProductName(p.getName());
+            item.setUnit(p.getUnit());
             item.setUnitPrice(p.getPrice());
             item.setQuantity(it.quantity());
             o.addItem(item);

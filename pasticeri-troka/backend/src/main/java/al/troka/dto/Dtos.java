@@ -27,6 +27,7 @@ public final class Dtos {
             @Size(max = 2000) String description,
             @NotNull @DecimalMin("0.0") BigDecimal price,
             @Size(max = 500) String imageUrl,
+            @Size(max = 30) String unit,
             @NotNull ProductType type,
             Long categoryId,
             Boolean available,

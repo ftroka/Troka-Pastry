@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
 import ChatWidget from './components/ChatWidget.jsx';
+import CartDrawer from './components/CartDrawer.jsx';
 import Home from './pages/Home.jsx';
 import Menu from './pages/Menu.jsx';
 import Cart from './pages/Cart.jsx';
@@ -42,6 +43,7 @@ export default function App() {
         </Routes>
       </main>
       <Footer />
+      {!inAdmin && <CartDrawer />}
       {!inAdmin && <ChatWidget />}
     </>
   );

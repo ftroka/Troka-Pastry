@@ -78,6 +78,7 @@ public class AdminController {
         p.setDescription(r.description());
         p.setPrice(r.price());
         p.setImageUrl(r.imageUrl());
+        p.setUnit(r.unit() == null || r.unit().isBlank() ? null : r.unit().trim());
         p.setType(r.type());
         p.setCategory(r.categoryId() == null ? null
                 : categories.findById(r.categoryId()).orElseThrow(() -> notFound("Kategoria")));

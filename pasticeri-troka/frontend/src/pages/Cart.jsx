@@ -74,7 +74,7 @@ export default function Cart() {
         <div className="card">
           {items.map((i) => (
             <div className="cart-row" key={i.productId}>
-              <div><strong>{i.name}</strong><div className="muted">{lek(i.price)}</div></div>
+              <div><strong>{i.name}</strong><div className="muted">{lek(i.price)}{i.unit ? ` / ${i.unit}` : ''}</div></div>
               <div className="qty">
                 <button onClick={() => setQty(i.productId, i.quantity - 1)} aria-label="Pakëso">−</button>
                 <span>{i.quantity}</span>

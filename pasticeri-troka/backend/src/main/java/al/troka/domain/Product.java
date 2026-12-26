@@ -23,6 +23,10 @@ public class Product {
 
     private String imageUrl;
 
+    /** Unit the price refers to, typed freely by the owner: copë, kg, gram, tavë, porcion... */
+    @Column(length = 30)
+    private String unit;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ProductType type = ProductType.DESSERT;
@@ -46,6 +50,8 @@ public class Product {
     public void setDescription(String description) { this.description = description; }
     public BigDecimal getPrice() { return price; }
     public void setPrice(BigDecimal price) { this.price = price; }
+    public String getUnit() { return unit; }
+    public void setUnit(String unit) { this.unit = unit; }
     public String getImageUrl() { return imageUrl; }
     public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
     public ProductType getType() { return type; }

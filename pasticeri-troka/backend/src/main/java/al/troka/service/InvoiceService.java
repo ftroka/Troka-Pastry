@@ -74,7 +74,7 @@ public class InvoiceService {
         inv.setPaymentMethod(o.getPaymentMethod());
 
         for (OrderItem it : o.getItems()) {
-            inv.getLines().add(new InvoiceLine(it.getProductName(), it.getQuantity(), it.getUnitPrice()));
+            inv.getLines().add(new InvoiceLine(it.getUnit() == null || it.getUnit().isBlank() ? it.getProductName() : it.getProductName() + " (" + it.getUnit() + ")", it.getQuantity(), it.getUnitPrice()));
         }
         if (o.getDeliveryFee() != null && o.getDeliveryFee().signum() > 0) {
             inv.getLines().add(new InvoiceLine("Transport", 1, o.getDeliveryFee()));

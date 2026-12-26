@@ -61,23 +61,24 @@ public class DataSeeder implements CommandLineRunner {
 
             if (products.count() == 0) {
                 // The shop's menu. Price 0 = made to order (the price is agreed by phone).
-                sample("Trileçe", "Embëlsirë tradicionale me qumësht", 100, ProductType.DESSERT, traditional, true, 0);
-                sample("Bakllavë", "Me arra. Çmimi është për 1 kg", 900, ProductType.DESSERT, traditional, false, 0);
-                sample("Revani", "Embëlsirë tradicionale", 70, ProductType.DESSERT, traditional, true, 0);
-                sample("Zupa", "Embëlsirë tradicionale", 60, ProductType.DESSERT, traditional, false, 0);
-                sample("Tortë", null, 1500, ProductType.CAKE, cakes, false, 0);
-                sample("Tortë ditëlindjeje", "Çmimi caktohet sipas porosisë: varet nga madhësia dhe dekorimi. Porosi 2-3 ditë përpara, telefononi për ofertë", 0, ProductType.CAKE, cakes, true, 48);
-                sample("Tiramisu", "Porcion", 200, ProductType.DESSERT, sweets, true, 0);
+                sample("Trileçe", "Embëlsirë tradicionale me qumësht", 100, "copë", ProductType.DESSERT, traditional, true, 0);
+                sample("Bakllavë", "Me arra", 900, "kg", ProductType.DESSERT, traditional, false, 0);
+                sample("Revani", "Embëlsirë tradicionale", 70, "copë", ProductType.DESSERT, traditional, true, 0);
+                sample("Zupa", "Embëlsirë tradicionale", 60, "copë", ProductType.DESSERT, traditional, false, 0);
+                sample("Tortë", null, 1500, "copë", ProductType.CAKE, cakes, false, 0);
+                sample("Tortë ditëlindjeje", "Çmimi caktohet sipas porosisë: varet nga madhësia dhe dekorimi. Porosi 2-3 ditë përpara, telefononi për ofertë", 0, "copë", ProductType.CAKE, cakes, true, 48);
+                sample("Tiramisu", null, 200, "porcion", ProductType.DESSERT, sweets, true, 0);
                 log.info("Menu products created. Edit them in the admin panel.");
             }
         }
     }
 
-    private void sample(String name, String desc, int price, ProductType type, Category cat, boolean featured, int lead) {
+    private void sample(String name, String desc, int price, String unit, ProductType type, Category cat, boolean featured, int lead) {
         Product p = new Product();
         p.setName(name);
         p.setDescription(desc);
         p.setPrice(BigDecimal.valueOf(price));
+        p.setUnit(unit);
         p.setType(type);
         p.setCategory(cat);
         p.setFeatured(featured);
