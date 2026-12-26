@@ -59,12 +59,12 @@ export default function ProductCard({ product }) {
 
 const PRODUCT_IMAGES = {
   'trilece': '/images/Trilece.png',
-  'bakllave': '/images/bakllave.png',
+  'bakllave': '/images/bakllava.png',
   'tiramisu': '/images/Tiramisu.png',
   'revani': '/images/Revani.png',
   'zupa': '/images/Zupa.png',
   'torte ditelindjeje': '/images/torte-ditelindjeje.png',
-  'torte': '/images/torte.png',
+  'torte': '/images/Torte.png',
 };
 
 function normalizeName(name) {
