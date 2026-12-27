@@ -42,25 +42,26 @@ export default function ProductCard({ product }) {
           {orderable ? (
             <>
               <strong>{lek(product.price)}{product.unit && <span className="unit"> / {product.unit}</span>}</strong>
-              {qty === 0 && <button className="btn small" onClick={() => add(product)}>Shto</button>}
-              {qty > 0 && <span className="in-order">✓ Në porosi</span>}
+              {qty === 0
+                ? <button className="btn small foot-action" onClick={() => add(product)}>Shto</button>
+                : <span className="in-order foot-action">✓ Në porosi</span>}
             </>
           ) : (
             <>
               <strong>Sipas porosisë</strong>
-              <a className="btn small" href="tel:+355692504646">Telefono</a>
+              <a className="btn small foot-action" href="tel:+355692504646">Telefono</a>
             </>
           )}
         </div>
 
-        {orderable && qty > 0 && (
-          <div className="stepper" role="group" aria-label={`Sasia për ${product.name}`}>
-            <button onClick={() => setQty(product.id, qty - 1)} aria-label="Pakëso">−</button>
+        {orderable && (
+          <div className={'stepper' + (qty > 0 ? '' : ' is-idle')} role="group" aria-label={`Sasia për ${product.name}`} aria-hidden={qty === 0}>
+            <button tabIndex={qty > 0 ? 0 : -1} onClick={() => setQty(product.id, qty - 1)} aria-label="Pakëso">−</button>
             <input
-              type="number" min="0" max="500" value={qty} aria-label="Sasia"
+              type="number" min="0" max="500" value={qty} aria-label="Sasia" tabIndex={qty > 0 ? 0 : -1}
               onChange={(e) => setQty(product.id, Number(e.target.value) || 0)}
             />
-            <button onClick={() => setQty(product.id, qty + 1)} aria-label="Shto edhe një">+</button>
+            <button tabIndex={qty > 0 ? 0 : -1} onClick={() => setQty(product.id, qty + 1)} aria-label="Shto edhe një">+</button>
             {product.unit && <span className="muted">{product.unit}</span>}
             <strong className="stepper-total">{lek(Number(product.price) * qty)}</strong>
           </div>

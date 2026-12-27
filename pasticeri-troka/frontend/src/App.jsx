@@ -12,9 +12,27 @@ import MyOrders from './pages/MyOrders.jsx';
 import Admin from './pages/Admin.jsx';
 import { useAuth } from './context.jsx';
 
+// New page: go to the top. Link with #anchor (e.g. "Rreth nesh"): scroll down to that section.
 function ScrollToTop() {
-  const { pathname } = useLocation();
-  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  const { pathname, hash, key } = useLocation();
+  useEffect(() => {
+    if (hash) {
+      const go = (behavior) => {
+        const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+        if (el) el.scrollIntoView({ behavior, block: 'start' });
+        return el;
+      };
+      const t1 = setTimeout(() => go('smooth'), 80);
+      // the page may still be loading and grow taller: check once more and correct
+      const t2 = setTimeout(() => {
+        const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+        if (el && Math.abs(el.getBoundingClientRect().top) > 120) go('auto');
+      }, 900);
+      return () => { clearTimeout(t1); clearTimeout(t2); };
+    }
+    window.scrollTo(0, 0);
+    return undefined;
+  }, [pathname, hash, key]);
   return null;
 }
 

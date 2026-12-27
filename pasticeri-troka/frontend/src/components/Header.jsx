@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../context.jsx';
 
 export default function Header() {
   const { user, isStaff, logout } = useAuth();
+  const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
@@ -20,11 +21,12 @@ export default function Header() {
         <nav className={`nav ${open ? 'open' : ''}`} onClick={close}>
           <NavLink to="/" end>Kryefaqja</NavLink>
           <NavLink to="/menuja">Menuja</NavLink>
+          <Link to={{ pathname, hash: '#rreth-nesh' }}>Rreth nesh</Link>
           {user && <NavLink to="/porosite-e-mia">Porositë e mia</NavLink>}
           {isStaff && <NavLink to="/admin">Paneli</NavLink>}
           {user
-            ? <button className="link-btn" onClick={logout}>Dil ({user.fullName.split(' ')[0]})</button>
-            : <NavLink to="/hyr">Hyr</NavLink>}
+            ? <button className="link-btn nav-login" onClick={logout}>Dil ({user.fullName.split(' ')[0]})</button>
+            : <NavLink to="/hyr" className="nav-login">Hyr</NavLink>}
         </nav>
       </div>
     </header>
