@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api, lek } from '../api.js';
 import { useAuth } from '../context.jsx';
 import { STATUS_SQ } from './MyOrders.jsx';
+import AdminOverview from './AdminOverview.jsx';
 
 const PAY_SQ = { UNPAID: 'Pa paguar', DEPOSIT_PAID: 'Parapagim', PAID: 'Paguar' };
 const METHOD_SQ = { CASH: 'Para në dorë', WESTERN_UNION: 'Western Union', BANK_TRANSFER: 'Transfertë bankare' };
@@ -9,7 +10,7 @@ const TYPE_SQ = { DESSERT: 'Embëlsirë', CAKE: 'Tortë', COOKIE: 'Biskotë', DR
 
 export default function Admin() {
   const { isStaff, isAdmin } = useAuth();
-  const [tab, setTab] = useState('orders');
+  const [tab, setTab] = useState(isAdmin ? 'overview' : 'orders');
 
   if (!isStaff) {
     return <div className="container section"><h1>Nuk keni të drejtë të hyni këtu.</h1></div>;
@@ -18,13 +19,15 @@ export default function Admin() {
   return (
     <div className="container section">
       <h1>Paneli i administrimit</h1>
-      {isAdmin && <Stats />}
+      {isAdmin && tab !== 'overview' && <Stats />}
       <div className="chips">
+        {isAdmin && <button className={tab === 'overview' ? 'chip on' : 'chip'} onClick={() => setTab('overview')}>Pasqyra</button>}
         <button className={tab === 'orders' ? 'chip on' : 'chip'} onClick={() => setTab('orders')}>Porositë</button>
         <button className={tab === 'products' ? 'chip on' : 'chip'} onClick={() => setTab('products')}>Produktet</button>
         {isAdmin && <button className={tab === 'invoices' ? 'chip on' : 'chip'} onClick={() => setTab('invoices')}>Faturat</button>}
         {isAdmin && <button className={tab === 'customers' ? 'chip on' : 'chip'} onClick={() => setTab('customers')}>Klientët</button>}
       </div>
+      {tab === 'overview' && isAdmin && <AdminOverview />}
       {tab === 'orders' && <Orders />}
       {tab === 'products' && <Products />}
       {tab === 'invoices' && isAdmin && <Invoices />}

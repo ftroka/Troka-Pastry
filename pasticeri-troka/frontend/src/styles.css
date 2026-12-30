@@ -349,3 +349,64 @@ h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); }
 /* "Shto" button and the "Në porosi" label take exactly the same space */
 .product-foot { min-height: 38px; }
 .foot-action { box-sizing: border-box; height: 36px; display: inline-flex; align-items: center; justify-content: center; padding-top: 0; padding-bottom: 0; }
+
+/* quantity stepper sits in the same slot as the "Shto" button (card never changes size) */
+.mini-stepper { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; }
+.mini-stepper button { width: 30px; height: 30px; flex: none; border-radius: 50%; border: 1.5px solid var(--choco); background: #fff; color: var(--choco); font-size: 1.05rem; line-height: 1; cursor: pointer; padding: 0; }
+.mini-stepper button:hover { background: var(--choco); color: #fff; }
+.mini-stepper input { width: 42px; height: 30px; text-align: center; padding: 0; font: inherit; font-weight: 700; border: 1.5px solid var(--line); border-radius: 8px; -moz-appearance: textfield; }
+.mini-stepper input::-webkit-outer-spin-button, .mini-stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.product-foot { flex-wrap: nowrap; }
+.product-foot .price { min-width: 0; line-height: 1.2; }
+.foot-action { min-width: 0; }
+.product-foot .btn.foot-action, .product-foot .in-order { min-width: 92px; }
+
+/* photos with a black background (birthday cake): show the whole cake so the name on it stays readable */
+.product-img.dark { background: #000; }
+.product-img.dark img { object-fit: contain; }
+.photo-round img { object-fit: contain; background: #000; object-position: 50% 50%; }
+@media (max-width: 520px) { .photo-round { width: 46%; border-width: 5px; } }
+
+/* ---- Admin overview: figures, charts, backup ---- */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 6px; }
+.kpis .card { display: flex; flex-direction: column; gap: 2px; }
+.kpis span { color: var(--choco-2); font-size: 0.9rem; }
+.kpis strong { font-size: 1.6rem; line-height: 1.2; }
+.kpis small { color: var(--choco-2); opacity: 0.8; }
+.chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.chart-card { min-width: 0; }
+.chart-card.wide { grid-column: 1 / -1; }
+.chart-card h3 { margin: 0 0 10px; font-size: 1.05rem; }
+.ch-wrap { position: relative; }
+.ch-wrap svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ch-grid { stroke: var(--line); stroke-width: 1; }
+.ch-axis { fill: var(--choco-2); font-size: 11px; font-family: var(--font-body, inherit); }
+.ch-bar { fill: var(--rose); }
+.ch-bar.on { fill: #a81f50; }
+.ch-line { fill: none; stroke: var(--rose); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.ch-area { fill: var(--rose-soft); opacity: 0.7; }
+.ch-dot { fill: var(--rose); stroke: #fff; stroke-width: 2.5; }
+.ch-cross { stroke: var(--choco-2); stroke-width: 1; stroke-dasharray: 3 3; }
+.ch-tip { position: absolute; top: 0; transform: translateX(-50%); background: var(--choco); color: #fff; padding: 7px 11px; border-radius: 10px; font-size: 0.85rem; line-height: 1.35; pointer-events: none; white-space: nowrap; box-shadow: 0 8px 20px rgba(58, 29, 26, 0.25); display: flex; flex-direction: column; }
+.hbars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.hbars li { display: grid; grid-template-columns: minmax(80px, 30%) 1fr auto; align-items: center; gap: 10px; font-size: 0.92rem; }
+.hb-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hb-track { height: 12px; background: var(--rose-soft); border-radius: 6px; overflow: hidden; }
+.hb-fill { display: block; height: 100%; background: var(--rose); border-radius: 0 6px 6px 0; }
+.hb-value { font-weight: 700; white-space: nowrap; }
+.hb-value small { font-weight: 400; color: var(--choco-2); }
+.table-details { margin-bottom: 16px; }
+.table-details summary { cursor: pointer; font-weight: 700; }
+.table-details .table-wrap { margin-top: 12px; max-height: 360px; overflow: auto; }
+.backup { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+.backup h3 { margin: 0 0 4px; }
+.backup p { margin: 0; max-width: 52ch; }
+.backup-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 760px) {
+  .chart-grid { grid-template-columns: minmax(0, 1fr); }
+  .hbars li { grid-template-columns: minmax(70px, 34%) 1fr auto; font-size: 0.85rem; }
+}
+.ch-wrap svg { width: auto; max-width: 100%; }
+.ch-axis { font-size: 12px; }
+.ch-tip { top: -4px; }
+.backup { flex-direction: column; align-items: flex-start; justify-content: flex-start; }
