@@ -18,7 +18,12 @@ import org.springframework.web.server.ResponseStatusException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /** Admin/staff panel API. /customers and /stats are ADMIN-only (see SecurityConfig). */
 @RestController
@@ -154,6 +159,86 @@ public class AdminController {
         long customers = users.findAll().stream().filter(u -> u.getRole() == Role.CUSTOMER).count();
         return new StatsResponse(ordersToday, fresh, revenue, customers);
     }
+
+    /** Sales and customer figures for the charts in the admin panel (ADMIN only). Cancelled orders are not counted as sales. */
+    @GetMapping("/analytics")
+    @Transactional(readOnly = true)
+    public AnalyticsResponse analytics(@RequestParam(defaultValue = "30") int days) {
+        int range = Math.max(7, Math.min(days, 365));
+        LocalDate today = LocalDate.now(TIRANA);
+        LocalDate from = today.minusDays(range - 1L);
+
+        List<CustomerOrder> all = orders.findAll();
+        List<CustomerOrder> sales = all.stream().filter(o -> o.getStatus() != OrderStatus.CANCELLED).toList();
+
+        // sales per day
+        Map<LocalDate, BigDecimal> revenueByDay = new HashMap<>();
+        Map<LocalDate, Long> ordersByDay = new HashMap<>();
+        for (CustomerOrder o : sales) {
+            LocalDate d = o.getCreatedAt().atZone(TIRANA).toLocalDate();
+            revenueByDay.merge(d, o.getTotal(), BigDecimal::add);
+            ordersByDay.merge(d, 1L, Long::sum);
+        }
+
+        // registered customers (running total)
+        List<LocalDate> signups = users.findAll().stream()
+                .filter(u -> u.getRole() == Role.CUSTOMER)
+                .map(u -> u.getCreatedAt().atZone(TIRANA).toLocalDate())
+                .toList();
+        long running = signups.stream().filter(d -> d.isBefore(from)).count();
+        Map<LocalDate, Long> signupsByDay = signups.stream()
+                .filter(d -> !d.isBefore(from))
+                .collect(Collectors.groupingBy(d -> d, Collectors.counting()));
+
+        List<DayPoint> daily = new ArrayList<>();
+        BigDecimal revenueInRange = BigDecimal.ZERO;
+        long ordersInRange = 0;
+        for (LocalDate d = from; !d.isAfter(today); d = d.plusDays(1)) {
+            BigDecimal rev = revenueByDay.getOrDefault(d, BigDecimal.ZERO);
+            long cnt = ordersByDay.getOrDefault(d, 0L);
+            running += signupsByDay.getOrDefault(d, 0L);
+            revenueInRange = revenueInRange.add(rev);
+            ordersInRange += cnt;
+            daily.add(new DayPoint(d.toString(), rev, cnt, running));
+        }
+
+        BigDecimal totalRevenue = sales.stream().map(CustomerOrder::getTotal).reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal average = sales.isEmpty() ? BigDecimal.ZERO
+                : totalRevenue.divide(BigDecimal.valueOf(sales.size()), 0, java.math.RoundingMode.HALF_UP);
+
+        // best-selling products (by money, all time)
+        Map<String, BigDecimal> productRevenue = new HashMap<>();
+        Map<String, Long> productTimes = new HashMap<>();
+        for (CustomerOrder o : sales) {
+            for (OrderItem i : o.getItems()) {
+                productRevenue.merge(i.getProductName(), i.getLineTotal(), BigDecimal::add);
+                productTimes.merge(i.getProductName(), 1L, Long::sum);
+            }
+        }
+        List<TopProduct> top = productRevenue.entrySet().stream()
+                .sorted(Map.Entry.<String, BigDecimal>comparingByValue().reversed())
+                .limit(6)
+                .map(e -> new TopProduct(e.getKey(), e.getValue(), productTimes.getOrDefault(e.getKey(), 0L)))
+                .toList();
+
+        // orders by status (all orders)
+        Map<OrderStatus, Long> byStatus = all.stream().collect(Collectors.groupingBy(CustomerOrder::getStatus, Collectors.counting()));
+        List<StatusCount> statuses = byStatus.entrySet().stream()
+                .sorted(Comparator.comparing(e -> e.getKey().ordinal()))
+                .map(e -> new StatusCount(e.getKey().name(), e.getValue()))
+                .toList();
+
+        long totalCustomers = signups.size();
+        return new AnalyticsResponse(range, totalRevenue, all.size(), totalCustomers, average,
+                revenueInRange, ordersInRange, daily, top, statuses);
+    }
+
+    public record DayPoint(String date, BigDecimal revenue, long orders, long customers) {}
+    public record TopProduct(String name, BigDecimal revenue, long timesOrdered) {}
+    public record StatusCount(String status, long count) {}
+    public record AnalyticsResponse(int days, BigDecimal totalRevenue, long totalOrders, long totalCustomers,
+                                    BigDecimal averageOrder, BigDecimal revenueInRange, long ordersInRange,
+                                    List<DayPoint> daily, List<TopProduct> topProducts, List<StatusCount> statuses) {}
 
     public record CustomerView(Long id, String fullName, String email, String phone, String createdAt) {}
 

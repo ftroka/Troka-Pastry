@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
 import ProductCard from '../components/ProductCard.jsx';
+
+const CakeBuilder = lazy(() => import('../components/CakeBuilder.jsx'));
 
 const IconCake = () => (<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.9 1 1.3 1.8 1.3 2.5a1.3 1.3 0 0 1-2.6 0C10.7 4.8 11.1 4 12 3Z" fill="currentColor"/><path d="M5 11h14a1 1 0 0 1 1 1v2.2c-1 .9-2 .9-3 0s-2-.9-3 0-2 .9-3 0-2-.9-3 0-2 .9-3 0V12a1 1 0 0 1 1-1Zm-1 5.6c1 .8 2 .8 3 0s2-.8 3 0 2 .8 3 0 2-.8 3 0 2 .8 3 0V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.4Z" fill="currentColor"/></svg>);
 const IconStar = () => (<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.6l-5.4 3 1.1-6.1L3.2 9.2l6.1-.8L12 2.8Z" fill="currentColor"/></svg>);
@@ -22,25 +24,7 @@ function openNow() {
 export default function Home() {
   const [featured, setFeatured] = useState([]);
   const [open] = useState(openNow);
-  const stack = useRef(null);
 
-  // foto 3D: grupi i fotove anon drejt miut (vetëm me mi, jo në telefon, jo me "reduce motion")
-  function tiltMove(e) {
-    if (e.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const el = stack.current; const r = el.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width - 0.5;
-    const y = (e.clientY - r.top) / r.height - 0.5;
-    el.style.setProperty('--ry', `${(x * 16).toFixed(2)}deg`);
-    el.style.setProperty('--rx', `${(-y * 12).toFixed(2)}deg`);
-  }
-  function tiltLeave() { const el = stack.current; el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); }
-  // nëse skedari ka emër me shkronjë tjetër (Torte.png / torte.png), provo tjetrin
-  function photoFallback(e) {
-    const img = e.currentTarget;
-    if (img.dataset.retry) return;
-    img.dataset.retry = '1';
-    img.src = img.getAttribute('src').includes('Torte') ? '/images/torte.png' : '/images/Torte.png';
-  }
   useEffect(() => { api('/products?featured=true', { auth: false }).then(setFeatured).catch(() => {}); }, []);
 
   return (
@@ -65,13 +49,9 @@ export default function Home() {
             {open === null ? 'Çdo ditë 06:30 - 21:30' : open ? 'Hapur tani · deri në 21:30' : 'Mbyllur tani · hapemi çdo ditë 06:30'}
           </p>
          </div>
-         <div className="hero-photo" onPointerMove={tiltMove} onPointerLeave={tiltLeave}>
-          <div className="photo-stack" ref={stack}>
-           <div className="photo-main"><img src="/images/Torte.png" onError={photoFallback} alt="Tortë me glazurë çokollate nga Pasticeri Troka" /></div>
-           <div className="photo-round"><img src="/images/torte-ditelindjeje.png" alt="Tortë ditëlindjeje me porosi" /></div>
-           <div className="photo-badge">Torta me porosi<small>për çdo festë</small></div>
-          </div>
-         </div>
+         <Suspense fallback={<div className="builder"><div className="builder-stage" /></div>}>
+           <CakeBuilder />
+         </Suspense>
         </div>
       </section>
 
